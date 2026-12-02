@@ -33,16 +33,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Make gradlew executable
-        run: chmod +x app/gradlew
-        working-directory: ./app
-
       - name: Run tests
-        run: ./gradlew test --no-daemon
+        run: gradle test --no-daemon
         working-directory: ./app
 
       - name: Build jar
-        run: ./gradlew bootJar --no-daemon
+        run: gradle bootJar --no-daemon
         working-directory: ./app
 
       - name: Upload jar as artifact
