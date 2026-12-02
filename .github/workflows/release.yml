@@ -1,11 +1,13 @@
 name: Phat hanh image
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'phat-hanh-*'
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   image:
@@ -32,5 +34,5 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./app
-          push: false
+          push: true
           tags: ghcr.io/${{ github.repository_owner }}/shoplite-shop:${{ github.ref_name }}

@@ -9,7 +9,7 @@ COPY build.gradle settings.gradle ./
 
 COPY src ./src
 
-RUN ./gradlew bootJar --no-daemon
+RUN gradle bootJar --no-daemon
 
 
 FROM eclipse-temurin:17-jre-alpine
@@ -24,9 +24,9 @@ RUN chown -R appuser:appuser /app
 
 USER appuser
 
-EXPOSE 8080
+EXPOSE 9090
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://localhost:9090/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

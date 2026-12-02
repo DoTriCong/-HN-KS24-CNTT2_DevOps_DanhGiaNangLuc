@@ -12,27 +12,40 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - tk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoplite -d shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   shop:
     build: ../app
     environment:
       SERVER_PORT: "9090"
       DB_HOST: db
-      DB_NAME: shoplite
+      DB_NAME: shop
       DB_USER: shoplite
       DB_PASSWORD: ${DB_PASSWORD}
       APP_VERSION: prod
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   web:
     image: nginx:1.27-alpine
     ports:
       - "8085:80"
     volumes:
-      - ./nginx:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - api
+      - shop
+    restart: unless-stopped
 
 volumes:
   tk-db:
